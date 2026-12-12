@@ -12,9 +12,16 @@ datasource db {
   provider = "postgresql"
 }
 
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
 model Category {
   id           Int           @id @default(autoincrement())
   name         String        @unique
+  type         CategoryType
+  archived     Boolean       @default(false)
   createdAt    DateTime      @default(now())
   transactions Transaction[]
   budgets      Budget[]
