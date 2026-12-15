@@ -17,27 +17,58 @@ enum CategoryType {
   EXPENSE
 }
 
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+}
+
+enum EntryKind {
+  EXPENSE
+  INCOME
+  PAYCHECK_SPLIT
+  CARD_PAYMENT
+  TRANSFER
+  ADJUSTMENT
+}
+
 model Category {
-  id           Int           @id @default(autoincrement())
-  name         String        @unique
-  type         CategoryType
-  archived     Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  transactions Transaction[]
-  budgets      Budget[]
+  id                 Int           @id @default(autoincrement())
+  name               String
+  type               CategoryType
+  archived           Boolean       @default(false)
+  createdAt          DateTime      @default(now())
+  transactions       Transaction[]
+  budgets            Budget[]
+  userId             Int
+  user               User          @relation(fields: [userId], references: [id])
+  color              String?
+  countsTowardBudget Boolean       @default(true)
+  defaultBudgetCents Int?
+
+  @@unique([userId, name])
 }
 
 model Transaction {
-  id          Int      @id @default(autoincrement())
-  amountCents Int
-  description String
-  date        DateTime
-  createdAt   DateTime @default(now())
-  categoryId  Int
-  category    Category @relation(fields: [categoryId], references: [id])
+  id             Int            @id @default(autoincrement())
+  amountCents    Int
+  description    String
+  date           DateTime
+  createdAt      DateTime       @default(now())
+  categoryId     Int
+  category       Category       @relation(fields: [categoryId], references: [id])
+  accountEntries AccountEntry[]
+  userId         Int
+  user           User           @relation(fields: [userId], references: [id])
+  accountId      Int
+  account        Account        @relation(fields: [accountId], references: [id])
+  roundUpCents   Int            @default(0)
+  repaidDate     DateTime?      @db.Date
 
   @@index([categoryId])
   @@index([date])
+  @@index([userId])
+  @@index([accountId])
 }
 
 model Budget {
@@ -48,4 +79,43 @@ model Budget {
   category   Category @relation(fields: [categoryId], references: [id])
 
   @@unique([categoryId, month])
+}
+
+model User {
+  id           Int            @id @default(autoincrement())
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  accounts     Account[]
+  entries      AccountEntry[]
+  categories   Category[]
+  transactions Transaction[]
+}
+
+model Account {
+  id           Int            @id @default(autoincrement())
+  userId       Int
+  user         User           @relation(fields: [userId], references: [id])
+  name         String
+  type         AccountType
+  entries      AccountEntry[]
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model AccountEntry {
+  id            Int          @id @default(autoincrement())
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id])
+  accountId     Int
+  account       Account      @relation(fields: [accountId], references: [id])
+  date          DateTime     @db.Date
+  amountCents   Int
+  kind          EntryKind
+  note          String?
+  transactionId Int?
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+
+  @@index([accountId, date])
 }

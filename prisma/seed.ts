@@ -20,23 +20,54 @@ const expenseCategories = [
 
 const incomeCategories = ["Paycheck", "Gifts", "Surveys", "Allowances"];
 
-async function main() {
-  for (const name of expenseCategories) {
+async function main(){
+  const email = process.env["SEED_USER_EMAIL"];
+  if(!email){
+    throw new Error("Set SEED_USER_EMAIL in .env first");
+  }
+
+  const user = await prisma.user.upsert({
+    where: { email },
+    update:{},
+    create: { email, passwordHash: "not-a-real-hash"}
+  });
+
+  const accounts = [
+    {name: "Checking", type: "CHECKING"},
+    { name: "Savings", type: "SAVINGS"},
+    { name: "Credit Card", type: "CREDIT_CARD"},
+  ] as const;
+
+  for (const account of accounts){
+    const existing = await prisma.account.findFirst({
+      where: { userId: user.id, name: account.name},
+    })
+    if (!existing) {
+      await prisma.account.create({
+        data: {userId: user.id, name: account.name, type: account.type},
+      });
+    }
+  }
+
+  for(const name of expenseCategories){
     await prisma.category.upsert({
-      where: { name },
+      where: { userId_name: {userId: user.id, name} },
       update: {},
-      create: { name, type: "EXPENSE" },
+      create: { userId: user.id, name, type: "EXPENSE" },
     });
   }
   for (const name of incomeCategories) {
     await prisma.category.upsert({
-      where: { name },
+      where: { userId_name: { userId: user.id, name } },
       update: {},
-      create: { name, type: "INCOME" },
+      create: { userId: user.id, name, type: "INCOME" },
     });
   }
+
   console.log(
-    `Seeded ${expenseCategories.length + incomeCategories.length} categories`
+    `Seeded 1 user, ${accounts.length} accounts, ${
+      expenseCategories.length + incomeCategories.length
+    } categories`
   );
 }
 
@@ -46,3 +77,4 @@ main()
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());
+  
