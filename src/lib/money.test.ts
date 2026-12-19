@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatCents } from "./money";
+import { formatCents, toCents } from "./money";
 
 describe("formatCents", () => {
   it("formats whole dollars with two decimals", () => {
@@ -16,5 +16,51 @@ describe("formatCents", () => {
 
   it("adds thousands separators", () => {
     expect(formatCents(123456)).toBe("$1,234.56");
+  });
+});
+
+describe("toCents", () => {
+  it("convers a whole-dollar string", () => {
+    expect(toCents("12")).toBe(1200);
+  });
+
+  it("convers one decimal place", () => {
+    expect(toCents("12.5")).toBe(1250);
+  });
+
+  it("converts two decimal places", () => {
+    expect(toCents("12.50")).toBe(1250);
+  });
+
+  it("convers amounts under a dollar", () => {
+    expect(toCents("0.07")).toBe(7);
+  });
+
+  it("ignores a dollar sign", () => {
+    expect(toCents("$12.50")).toBe(1250);
+  });
+
+  it("ignores commas", () => {
+    expect(toCents("1,200.00")).toBe(120000);
+  });
+
+  it("ignores spaces around the amount", () => {
+    expect(toCents(" 12.50 ")).toBe(1250);
+  });
+
+  it("returns null for more than two decimal places", () => {
+    expect(toCents("12.505")).toBeNull();
+  });
+
+  it("returns null for an empty string", () => {
+    expect(toCents("")).toBeNull();
+  });
+
+  it("returns null for letters", () => {
+    expect(toCents("abc")).toBeNull();
+  });
+
+  it("returns null for a negative amount", () => {
+    expect(toCents("-5")).toBeNull();
   });
 });
