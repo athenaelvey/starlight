@@ -76,8 +76,9 @@ describe("transactionInputSchema", () => {
     }
   });
 
-  it("rejects a missing account id", () => {
-    const { accountId, ...withoutAccount } = validInput;
+    it("rejects a missing account id", () => {
+    const withoutAccount: Record<string, unknown> = { ...validInput };
+    delete withoutAccount.accountId;
     expect(transactionInputSchema.safeParse(withoutAccount).success).toBe(false);
   });
 
