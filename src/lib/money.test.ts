@@ -20,11 +20,11 @@ describe("formatCents", () => {
 });
 
 describe("toCents", () => {
-  it("convers a whole-dollar string", () => {
+  it("converts a whole-dollar string", () => {
     expect(toCents("12")).toBe(1200);
   });
 
-  it("convers one decimal place", () => {
+  it("converts one decimal place", () => {
     expect(toCents("12.5")).toBe(1250);
   });
 
@@ -32,7 +32,7 @@ describe("toCents", () => {
     expect(toCents("12.50")).toBe(1250);
   });
 
-  it("convers amounts under a dollar", () => {
+  it("converts amounts under a dollar", () => {
     expect(toCents("0.07")).toBe(7);
   });
 
@@ -62,5 +62,20 @@ describe("toCents", () => {
 
   it("returns null for a negative amount", () => {
     expect(toCents("-5")).toBeNull();
+  });
+  it("returns null for a lone decimal point", () => {
+    expect(toCents(".")).toBeNull();
+  });
+
+  it("returns null for two decimal points", () => {
+    expect(toCents("1.2.3")).toBeNull();
+  });
+
+  it("handles a leading decimal", () => {
+    expect(toCents(".5")).toBe(50);
+  });
+
+  it("handles a trailing decimal point", () => {
+    expect(toCents("12.")).toBe(1200);
   });
 });

@@ -6,15 +6,14 @@ export function formatCents(cents: number): string {
 
 export function toCents(input: string): number | null {
   const cleaned = input.trim().replace(/[$,]/g, "");
+  const match = /^(\d*)(?:\.(\d{0,2}))?$/.exec(cleaned);
+  if (!match) return null;
 
-  if(!(/^\d+(\.\d{1,2})?$/.test(cleaned))){
-    return null;
-  }
+  const dollarsText = match[1];
+  const centsText = match[2] ?? "";
+  if (dollarsText === "" && centsText === "") return null;
 
-  const parts = cleaned.split(".");
-  const dollars = parts[0];           
-  const centsPart = parts[1] ?? ""; 
-  const paddedCents = centsPart.padEnd(2, "0");
-  
-  return Number(dollars) * 100 + Number(paddedCents);
+  const dollars = dollarsText === "" ? 0 : Number(dollarsText);
+  const cents = Number(centsText.padEnd(2, "0"));
+  return dollars * 100 + cents;
 }
